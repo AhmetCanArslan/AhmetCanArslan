@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates the animated SVG cards in assets/.
+// Generates the animated SVG cards in assets/ and the Google Play app list in README.md.
 // Usage: GITHUB_TOKEN=... node scripts/generate.mjs
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -12,6 +12,9 @@ const LOGIN = process.env.GITHUB_REPOSITORY_OWNER || 'AhmetCanArslan';
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 const DISPLAY_NAME = 'Ahmet Can Arslan';
 const TAGLINE = 'Android Developer · Grad CS Student';
+const PLAY = 'https://play.google.com/store/apps';
+const FDROID_METRICS = 'https://fdroid.gitlab.io/metrics';
+const FDROID_APP = 'com.arslan.shizuwall';
 const W = 880;
 
 // Geist glyph outlines (SemiBold as `sans`, Mono Regular as `mono`), extracted from
@@ -123,6 +126,7 @@ const SPRITES = {
     '.#....................#',
     '#######################',
   ],
+  download: ['..###..', '..###..', '#######', '.#####.', '..###..', '...#...', '#######'],
   star: ['...#...', '...#...', '#######', '.#####.', '..###..', '.##.##.', '.#...#.'],
   check: ['.......', '......#', '.....##', '#...##.', '##.##..', '.###...', '..#....'],
   commit: ['...#...', '...#...', '..###..', '..#.#..', '..###..', '...#...', '...#...'],
@@ -236,10 +240,15 @@ async function fetchData() {
       repositories(first:100,ownerAffiliations:OWNER,privacy:PUBLIC,orderBy:{field:STARGAZERS,direction:DESC}){nodes{
         stargazerCount isFork
         issues(states:CLOSED){totalCount}
+        releases(first:100){nodes{releaseAssets(first:20){nodes{downloadCount}}}}
       }}
     }}`,
     { login: LOGIN },
   );
+
+  // shortcut: counts the newest 100 releases per repo and 20 files per release, paginate past that.
+  const releaseDownloads = (r) =>
+    r.releases.nodes.flatMap((rel) => rel.releaseAssets.nodes).reduce((sum, a) => sum + a.downloadCount, 0);
 
   const firstYear = new Date(user.createdAt).getUTCFullYear();
 
@@ -264,9 +273,112 @@ async function fetchData() {
     joinedYear: firstYear,
     stars: repos.reduce((s, r) => s + r.stargazerCount, 0),
     solvedIssues: repos.reduce((s, r) => s + r.issues.totalCount, 0),
+    downloads: repos.reduce((s, r) => s + releaseDownloads(r), 0),
     commits,
     privateRepos,
   };
+}
+
+async function playPage(path) {
+  const res = await fetch(`${PLAY}/${path}&hl=en&gl=US`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (!res.ok) throw new Error(`Google Play ${path} failed: ${res.status}`);
+  return res.text();
+}
+
+// '100K+' -> 100000
+function parseInstalls(label) {
+  const [, n, unit] = label.match(/^([\d.,]+)([KMB]?)\+?$/);
+  return Number(n.replaceAll(',', '')) * { '': 1, K: 1e3, M: 1e6, B: 1e9 }[unit];
+}
+
+// Published apps, most downloaded first. Play has no public API, so this reads the store
+// pages and throws when their markup changes, which keeps the last good README and cards.
+// Titles and descriptions stay HTML-escaped, as Play serves them.
+async function fetchApps() {
+  const list = await playPage(`developer?id=${encodeURIComponent(DISPLAY_NAME)}`);
+  const ids = [...new Set([...list.matchAll(/\/store\/apps\/details\?id=([\w.]+)/g)].map((m) => m[1]))];
+  if (!ids.length) throw new Error('No apps found on the Google Play developer page.');
+  const apps = await Promise.all(
+    ids.map(async (id) => {
+      const html = await playPage(`details?id=${id}`);
+      const grab = (re) => {
+        const m = html.match(re);
+        if (!m) throw new Error(`Google Play page of ${id} has no match for ${re}`);
+        return m[1];
+      };
+      const label = grab(/>([\d.,]+[KMB]?\+?)<\/div><div[^>]*>Downloads</);
+      const rating = html.match(/"ratingValue":"([\d.]+)"/); // absent until an app has enough ratings
+      return {
+        id,
+        title: grab(/property="og:title" content="([^"]+?) - Apps on Google Play"/),
+        summary: grab(/property="og:description" content="([^"]+)"/),
+        icon: grab(/property="og:image" content="([^"=]+)/),
+        label,
+        installs: parseInstalls(label),
+        rating: rating && Number(rating[1]).toFixed(1),
+      };
+    }),
+  );
+  return apps.sort((a, b) => b.installs - a.installs);
+}
+
+// APK hits on F-Droid's mirrors, the only download numbers F-Droid publishes. Reports are
+// weekly and deleted after 52 weeks, so every week's count is kept in assets/fdroid.json.
+async function fetchFdroidDownloads() {
+  // GitLab Pages drops connections now and then, so each request gets a few tries.
+  const getJson = async (path, tries = 4) => {
+    try {
+      const res = await fetch(`${FDROID_METRICS}/${path}`);
+      if (!res.ok) throw new Error(`F-Droid metrics ${path} failed: ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      if (tries <= 1) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      return getJson(path, tries - 1);
+    }
+  };
+  const file = join(ASSETS, 'fdroid.json');
+  const weeks = JSON.parse(await readFile(file, 'utf8'));
+  await Promise.all(
+    ['http02', 'http03', 'http04'].map(async (mirror) => {
+      const reports = (await getJson(`${mirror}.fdroid.net/index.json`)).sort().reverse();
+      for (const [i, report] of reports.entries()) {
+        const key = `${mirror}/${report.replace('.json', '')}`;
+        if (i >= 2 && key in weeks) continue; // the newest reports can still be incomplete
+        const { paths } = await getJson(`${mirror}.fdroid.net/${report}`);
+        weeks[key] = Object.entries(paths)
+          .filter(([path]) => path.includes(`/${FDROID_APP}_`) && path.endsWith('.apk'))
+          .reduce((sum, [, { hits }]) => sum + hits, 0);
+      }
+    }),
+  );
+  await writeFile(file, `${JSON.stringify(weeks, Object.keys(weeks).sort(), 2)}\n`);
+  return Object.values(weeks).reduce((sum, n) => sum + n, 0);
+}
+
+// ---------------------------------------------------------------- readme
+
+function appTable(apps) {
+  const rows = apps.map(
+    (a) => `  <tr>
+    <td><a href="${PLAY}/details?id=${a.id}"><img src="${a.icon}=s128" width="56" height="56" alt="${a.title} icon"></a></td>
+    <td><a href="${PLAY}/details?id=${a.id}"><b>${a.title}</b></a><br>${a.summary}</td>
+    <td align="right">${a.label}</td>
+    <td align="right">${a.rating ? `★&nbsp;${a.rating}` : '-'}</td>
+  </tr>`,
+  );
+  return `<table>
+  <tr><th></th><th align="left">App</th><th>Downloads</th><th>Rating</th></tr>
+${rows.join('\n')}
+</table>`;
+}
+
+async function updateReadme(apps) {
+  const file = join(ROOT, 'README.md');
+  const readme = await readFile(file, 'utf8');
+  const block = /(<!-- apps:start -->\n)[\s\S]*(\n<!-- apps:end -->)/;
+  if (!block.test(readme)) throw new Error('README.md is missing the apps:start / apps:end markers.');
+  await writeFile(file, readme.replace(block, (_, start, end) => start + appTable(apps) + end));
 }
 
 // ---------------------------------------------------------------- cards
@@ -412,9 +524,10 @@ ${statsRow(d, x, 186)}`,
 // Title plus one column per stat; `y` is the title baseline.
 function statsRow(d, pad, y) {
   const tiles = [
-    ['star', 'TOTAL STARS', d.stars],
-    ['check', 'ISSUES SOLVED', d.solvedIssues],
-    ['commit', 'COMMITS', d.commits],
+    ['download', 'TOTAL DOWNLOADS', `${fmt(d.installs)}+`],
+    ['star', 'TOTAL STARS', fmt(d.stars)],
+    ['check', 'ISSUES SOLVED', fmt(d.solvedIssues)],
+    ['commit', 'COMMITS', fmt(d.commits)],
   ];
   const col = (W - 2 * pad) / tiles.length;
   const body = tiles
@@ -423,7 +536,7 @@ function statsRow(d, pad, y) {
       return `<g style="animation:rise .5s ${(i * 0.08).toFixed(2)}s both">
 ${sprite(ic, Math.round(x), y + 21, 2, 'class="px muted"')}
 ${text(label, x + 24, y + 32, 11, 'mono', 'muted', 0.08)}
-${text(fmt(value), x, y + 72, 34, 'sans', 'fg', -0.03)}
+${text(value, x, y + 72, 34, 'sans', 'fg', -0.03)}
 </g>`;
     })
     .join('\n');
@@ -435,13 +548,16 @@ ${body}`;
 
 async function main() {
   if (!TOKEN) throw new Error('Set GITHUB_TOKEN (or GH_TOKEN) to query the GitHub API.');
-  const data = await fetchData();
+  const [github, apps, fdroid] = await Promise.all([fetchData(), fetchApps(), fetchFdroidDownloads()]);
+  const play = apps.reduce((sum, a) => sum + a.installs, 0);
+  const data = { ...github, installs: play + github.downloads + fdroid };
   await mkdir(ASSETS, { recursive: true });
   const files = {};
   for (const [name, theme] of Object.entries(THEMES)) files[`hero-${name}.svg`] = heroCard(data, theme);
   await Promise.all(Object.entries(files).map(([name, content]) => writeFile(join(ASSETS, name), content)));
+  await updateReadme(apps);
   console.log(
-    `Generated ${Object.keys(files).length} cards: ${data.stars} stars, ${data.solvedIssues} issues solved, ${data.commits} commits (${data.privateRepos} private repos visible).`,
+    `Generated ${Object.keys(files).length} cards: ${apps.length} apps, ${data.installs}+ downloads (Play ${play}, GitHub ${github.downloads}, F-Droid ${fdroid}), ${data.stars} stars, ${data.solvedIssues} issues solved, ${data.commits} commits (${data.privateRepos} private repos visible).`,
   );
 }
 
