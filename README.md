@@ -37,7 +37,7 @@
   <tr>
     <td><a href="https://play.google.com/store/apps/details?id=com.arslan.ruyaai"><img src="https://play-lh.googleusercontent.com/Zr2snN_TOVkOJGTXNiFKWffmfbGEm9BKSv0TplImJ_J1p8RZmWl-cEk-eU-QWtAJuBuR2XxN2wOXWVJqkGIr=s128" width="56" height="56" alt="Mânâ: Rüya Tabiri icon"></a></td>
     <td><a href="https://play.google.com/store/apps/details?id=com.arslan.ruyaai"><b>Mânâ: Rüya Tabiri</b></a><br>Your dream interpretation is based on proven sources.</td>
-    <td align="right">10+</td>
+    <td align="right">50+</td>
     <td align="right">-</td>
   </tr>
 </table>
