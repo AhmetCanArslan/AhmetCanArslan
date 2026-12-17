@@ -14,7 +14,7 @@
     <td><a href="https://play.google.com/store/apps/details?id=com.arslan.customanimator"><img src="https://play-lh.googleusercontent.com/mWvJe_t7EvDh9Z3YfqFzOSN5L8CmXxAZt4bvxlm2UzVYQ-HgCXq-QNZo0XnFBVRLciKggpC0SjUv3rA3tfQH0w=s128" width="56" height="56" alt="CustomAnimator Toolbox/Speed icon"></a></td>
     <td><a href="https://play.google.com/store/apps/details?id=com.arslan.customanimator"><b>CustomAnimator Toolbox/Speed</b></a><br>A Toolbox made only for your android to feel faster without root!</td>
     <td align="right">100K+</td>
-    <td align="right">-</td>
+    <td align="right">★&nbsp;4.7</td>
   </tr>
   <tr>
     <td><a href="https://play.google.com/store/apps/details?id=com.arslan.flowactions"><img src="https://play-lh.googleusercontent.com/I4N7UpPLrbKJ9zF3YA1GT8wugzxKVSMMQFqYcfLdOOsrwdlYLi5bTmbPBXp5Mkz7EDc1XNaDcWGV2op6G-gL=s128" width="56" height="56" alt="Flow: Action Center - Gestures icon"></a></td>
