@@ -17,10 +17,10 @@
     <td align="right">★&nbsp;4.7</td>
   </tr>
   <tr>
-    <td><a href="https://play.google.com/store/apps/details?id=com.arslan.flowactions"><img src="https://play-lh.googleusercontent.com/I4N7UpPLrbKJ9zF3YA1GT8wugzxKVSMMQFqYcfLdOOsrwdlYLi5bTmbPBXp5Mkz7EDc1XNaDcWGV2op6G-gL=s128" width="56" height="56" alt="Flow: Action Center - Gestures icon"></a></td>
-    <td><a href="https://play.google.com/store/apps/details?id=com.arslan.flowactions"><b>Flow: Action Center - Gestures</b></a><br>Edge gestures, quick actions, and clipboard tools for Android</td>
+    <td><a href="https://play.google.com/store/apps/details?id=com.arslan.flowactions"><img src="https://play-lh.googleusercontent.com/I4N7UpPLrbKJ9zF3YA1GT8wugzxKVSMMQFqYcfLdOOsrwdlYLi5bTmbPBXp5Mkz7EDc1XNaDcWGV2op6G-gL=s128" width="56" height="56" alt="Flow: Action, Gesture, Sidebar icon"></a></td>
+    <td><a href="https://play.google.com/store/apps/details?id=com.arslan.flowactions"><b>Flow: Action, Gesture, Sidebar</b></a><br>Edge gestures, quick actions, sidebar panel and clipboard tools for Android</td>
     <td align="right">1K+</td>
-    <td align="right">★&nbsp;4.8</td>
+    <td align="right">★&nbsp;4.7</td>
   </tr>
   <tr>
     <td><a href="https://play.google.com/store/apps/details?id=com.arslan.shizuwall"><img src="https://play-lh.googleusercontent.com/oRpc9JuoU9I97oc442bKBlCcN1jABYkJRAwzQ6u3WUQJ3MTYXY0ahkOfEEj5a8mCIMth7Fq7LeVaKYKAfNm6MA=s128" width="56" height="56" alt="ShizuWall No Root/VPN Firewall icon"></a></td>
