@@ -23,7 +23,7 @@
     <td align="right">★&nbsp;4.7</td>
   </tr>
   <tr>
-    <td><a href="https://play.google.com/store/apps/details?id=com.arslan.shizuwall"><img src="https://play-lh.googleusercontent.com/oRpc9JuoU9I97oc442bKBlCcN1jABYkJRAwzQ6u3WUQJ3MTYXY0ahkOfEEj5a8mCIMth7Fq7LeVaKYKAfNm6MA=s128" width="56" height="56" alt="ShizuWall No Root/VPN Firewall icon"></a></td>
+    <td><a href="https://play.google.com/store/apps/details?id=com.arslan.shizuwall"><img src="https://play-lh.googleusercontent.com/pcsb/AEecpha2mO_fS-LxxTO6Tnf0hj7t0jKyJEJONjm4fgARTLxlCo8xbYbq2lKVUMPsprE7txulla032-bHsTk2D_cjKehUDV0NR4V1=s128" width="56" height="56" alt="ShizuWall No Root/VPN Firewall icon"></a></td>
     <td><a href="https://play.google.com/store/apps/details?id=com.arslan.shizuwall"><b>ShizuWall No Root/VPN Firewall</b></a><br>No Root No Vpn Firewall for Android that blocks network connections for apps</td>
     <td align="right">500+</td>
     <td align="right">★&nbsp;4.0</td>
