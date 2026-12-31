@@ -40,5 +40,11 @@
     <td align="right">50+</td>
     <td align="right">-</td>
   </tr>
+  <tr>
+    <td><a href="https://play.google.com/store/apps/details?id=com.arslan.textgrab"><img src="https://play-lh.googleusercontent.com/pcsb/AEecphZdUorRBPyr5eeK6bVh-eXTXjzO702sCtKcykBRZMYX7fTodNSaf469E8vYcoxUepm1R88K4t4kA4AbLM7L1mx_oLt3-Q=s128" width="56" height="56" alt="TextGrab icon"></a></td>
+    <td><a href="https://play.google.com/store/apps/details?id=com.arslan.textgrab"><b>TextGrab</b></a><br>Select, copy, search and translate text from any screenshot, photo or image.</td>
+    <td align="right">10+</td>
+    <td align="right">-</td>
+  </tr>
 </table>
 <!-- apps:end -->
